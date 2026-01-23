@@ -1,0 +1,213 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+
+  <title>Feane - Checkout</title>
+
+  <link rel="shortcut icon" href="{% static 'images/favicon.png' %}" type="">
+  <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery-nice-select/1.1.0/css/nice-select.min.css" />
+  <link rel="stylesheet" href="{% static 'css/font-awesome.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+
+  <style>
+    .checkout-card { background-color:#1a1a1a; color:#fff; }
+    .checkout-card input,
+    .checkout-card textarea,
+    .checkout-card select {
+      background-color:#333;
+      color:#fff;
+      border:1px solid #444;
+    }
+    .checkout-card .form-check-label { color:#fff; }
+    .checkout-card .btn-success { background-color:#28a745; border-color:#28a745; }
+  </style>
+</head>
+
+<body class="sub_page">
+
+<!-- ================= HEADER ================= -->
+<div class="hero_area">
+  <div class="bg-box">
+    <img src="{% static 'images/hero-bg.jpg' %}" alt="">
+  </div>
+
+  <header class="header_section">
+    <div class="container">
+      <nav class="navbar navbar-expand-lg custom_nav-container">
+        <a class="navbar-brand" href="{% url 'index' %}">
+          <span>Feane</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-toggle="collapse"
+                data-target="#navbarSupportedContent">
+          <span></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav mx-auto">
+            <li class="nav-item"><a class="nav-link" href="{% url 'index' %}">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'menu' %}">Menu</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'book' %}">Book Table</a></li>
+          </ul>
+
+          <div class="user_option d-flex align-items-center">
+
+            {% if request.user.is_authenticated %}
+              <span class="text-white me-2">Hi, {{ request.user.username }}</span>
+              <a href="{% url 'logout' %}" class="text-white me-3">Logout</a>
+            {% else %}
+              <a href="#" class="user_link me-3">
+                <i class="fa fa-user"></i>
+              </a>
+            {% endif %}
+
+            <a class="cart_link position-relative text-white me-3" href="{% url 'cart' %}">
+              <i class="fa fa-shopping-cart fa-lg"></i>
+              {% if cart_count > 0 %}
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                  {{ cart_count }}
+                </span>
+              {% endif %}
+            </a>
+
+            <a href="{% url 'menu' %}" class="order_online">Order Online</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+</div>
+<!-- ================= END HEADER ================= -->
+
+
+<!-- ================= CHECKOUT ================= -->
+<div class="container my-5">
+  <h2 class="text-center mb-4">Checkout</h2>
+
+  <form id="checkoutForm" method="POST" action="{% url 'place_order' %}"
+        class="card p-4 shadow checkout-card">
+    {% csrf_token %}
+
+    <h5 class="mb-3">Delivery Address</h5>
+    <input type="text" name="full_name" class="form-control mb-2" placeholder="Full Name" required>
+    <textarea name="address" class="form-control mb-2" rows="3" placeholder="Full Address" required></textarea>
+
+    <div class="row">
+      <div class="col-md-6 mb-2">
+        <input type="text" name="city" class="form-control" placeholder="City" required>
+      </div>
+      <div class="col-md-6 mb-2">
+        <input type="text" name="pincode" class="form-control" placeholder="Pincode" required>
+      </div>
+    </div>
+
+    <h5 class="mt-4 mb-3">Payment Method</h5>
+    <div class="form-check mb-2">
+      <input class="form-check-input" type="radio" name="payment_method" value="COD" required>
+      <label class="form-check-label">Cash On Delivery</label>
+    </div>
+
+    <div class="form-check mb-4">
+      <input class="form-check-input" type="radio" name="payment_method" value="ONLINE" required>
+      <label class="form-check-label">Online Payment</label>
+    </div>
+
+    <button type="submit" class="btn btn-success w-100">Place Order</button>
+  </form>
+</div>
+<!-- ================= END CHECKOUT ================= -->
+
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer_section">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 footer-col">
+        <h4>Contact Us</h4>
+        <p>Call +01 1234567890</p>
+        <p>demo@gmail.com</p>
+      </div>
+
+      <div class="col-md-4 footer-col">
+        <a href="{% url 'index' %}" class="footer-logo">Feane</a>
+        <p>Best food delivered fresh & fast.</p>
+      </div>
+
+      <div class="col-md-4 footer-col">
+        <h4>Opening Hours</h4>
+        <p>Everyday</p>
+        <p>10.00 AM - 10.00 PM</p>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- ================= END FOOTER ================= -->
+
+
+<script src="{% static 'js/jquery-3.4.1.min.js' %}"></script>
+<script src="{% static 'js/bootstrap.js' %}"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<!-- ================= EXISTING RAZORPAY JS (UNCHANGED) ================= -->
+<script>
+const form = document.getElementById('checkoutForm');
+
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+
+  const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+  const formData = new FormData(form);
+
+  fetch("{% url 'place_order' %}", {
+    method: 'POST',
+    headers: { 'X-CSRFToken': formData.get('csrfmiddlewaretoken') },
+    body: formData
+  })
+  .then(res => res.json())
+  .then(data => {
+
+    if(data.status !== 'ok'){ alert(data.message); return; }
+
+    if(paymentMethod === 'COD'){
+      window.location.href = "{% url 'order_success' %}";
+    }
+
+    if(paymentMethod === 'ONLINE'){
+      var rzp = new Razorpay({
+        key: data.razorpay_key,
+        amount: data.amount,
+        currency: "INR",
+        name: "Feane Food Order",
+        order_id: data.razorpay_order_id,
+        handler: function (response) {
+
+          const f = document.createElement('form');
+          f.method = 'POST';
+          f.action = "{% url 'payment_success' %}";
+
+          f.innerHTML = `
+            <input type="hidden" name="csrfmiddlewaretoken" value="${formData.get('csrfmiddlewaretoken')}">
+            <input type="hidden" name="razorpay_payment_id" value="${response.razorpay_payment_id}">
+            <input type="hidden" name="razorpay_order_id" value="${response.razorpay_order_id}">
+            <input type="hidden" name="razorpay_signature" value="${response.razorpay_signature}">
+          `;
+          document.body.appendChild(f);
+          f.submit();
+        }
+      });
+      rzp.open();
+    }
+  });
+});
+</script>
+
+</body>
+</html>
